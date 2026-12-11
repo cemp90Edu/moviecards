@@ -6,8 +6,20 @@ jobs:
   build: 
     runs-on: ubuntu-latest 
     steps: 
-      - name: empaquetado 
-        run: echo "empaquetado" 
+    - name: Descargar repositorio 
+      uses: actions/checkout@v7 
+    - name: Instalar JDK 11 
+      uses: actions/setup-java@v5 
+      with: 
+        java-version: "11" 
+        distribution: temurin 
+    - name: Construir con Maven 
+      run: mvn clean package -DskipTests 
+    - name: Guardar paquete generado para el trabajo de despliegue 
+      uses: actions/upload-artifact@v7 
+      with: 
+        name: moviecards-java 
+        path: "${{ github.workspace }}/target/*.jar" 
  
   test: 
     needs: build 
