@@ -2,11 +2,9 @@ package com.lauracercas.moviecards.service.actor;
 
 
 import com.lauracercas.moviecards.model.Actor;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.lauracercas.moviecards.repositories.ActorJPA;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -17,32 +15,24 @@ import java.util.List;
 @Service
 public class ActorServiceImpl implements ActorService {
 
-    @Autowired
-    RestTemplate template;
+    private final ActorJPA actorJPA;
 
-    String url = "https://moviecards-service-mora-c6d5f6c8enhhdqa6.spaincentral-01.azurewebsites.net/actors";
+    public ActorServiceImpl(ActorJPA actorJPA) {
+        this.actorJPA = actorJPA;
+    }
 
     @Override
     public List<Actor> getAllActors() {
-        Actor[] actores = template.getForObject(url, Actor[].class);
-        List<Actor> actoresList = Arrays.asList(actores);
-        return actoresList;
+        return actorJPA.findAll();
     }
 
     @Override
     public Actor save(Actor actor) {
-        if (actor.getId() != null && actor.getId() > 0) {
-            template.put(url, actor);
-        } else {
-            actor.setId(0);
-            template.postForObject(url, actor, String.class);
-        }
-        return actor;
+        return actorJPA.save(actor);
     }
 
     @Override
     public Actor getActorById(Integer actorId) {
-        Actor actor = template.getForObject(url + "/" + actorId, Actor.class);
-        return actor;
+        return actorJPA.getById(actorId);
     }
 }
