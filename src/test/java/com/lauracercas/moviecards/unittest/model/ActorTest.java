@@ -1,6 +1,7 @@
 package com.lauracercas.moviecards.unittest.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -34,6 +35,20 @@ public class ActorTest {
         Date birthDateExample = new Date();
         actor.setBirthDate(birthDateExample);
         assertEquals(birthDateExample, actor.getBirthDate());
+    }
+
+    @Test
+    void actorsWithDifferentDeathDatesAreNotEqual() {
+        Actor other = new Actor();
+        Date deathDate = new Date(946684800000L);
+        actor.setDeathDate(deathDate);
+        other.setDeathDate(deathDate);
+
+        assertEquals(actor, other);
+        assertEquals(actor.hashCode(), other.hashCode());
+
+        other.setDeathDate(null);
+        assertNotEquals(actor, other);
     }
 
     @Test
