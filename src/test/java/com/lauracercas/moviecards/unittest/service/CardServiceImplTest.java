@@ -16,6 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -66,6 +69,8 @@ class CardServiceImplTest {
         String result = sut.registerActorInMovie(card);
 
         assertEquals(Messages.CARD_REGISTRATION_SUCCESS, result);
+        assertEquals(List.of(actor), movie.getActors());
+        verify(movieService).save(movie);
     }
 
     @Test
@@ -80,6 +85,19 @@ class CardServiceImplTest {
         String result = sut.registerActorInMovie(card);
 
         assertEquals(Messages.ERROR_MESSAGE, result);
+        verify(movieService, never()).save(any());
+    }
+
+    @Test
+    public void shouldNotRegisterCardWhenMovieDoesNotExist() {
+        Card card = new Card();
+        card.setIdActor(1);
+        card.setIdMovie(2);
+        when(actorService.getActorById(1)).thenReturn(new Actor());
+        when(movieService.getMovieById(2)).thenReturn(null);
+
+        assertEquals(Messages.ERROR_MESSAGE, sut.registerActorInMovie(card));
+        verify(movieService, never()).save(any());
     }
 
     @Test
@@ -103,6 +121,7 @@ class CardServiceImplTest {
         String result = sut.registerActorInMovie(card);
 
         assertEquals(Messages.CARD_ALREADY_EXISTS, result);
+        verify(movieService, never()).save(any());
 
     }
 

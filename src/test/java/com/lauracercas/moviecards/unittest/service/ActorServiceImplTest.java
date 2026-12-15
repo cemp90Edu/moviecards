@@ -6,6 +6,9 @@ import com.lauracercas.moviecards.service.actor.ActorServiceImpl;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
 import org.springframework.web.client.RestTemplate;
@@ -13,8 +16,13 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.anyString;
+import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.same;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
@@ -66,6 +74,32 @@ class ActorServiceImplTest {
 
         assertEquals(1, result.getId());
         assertEquals("Sample Actor", result.getName());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(ints = {0, -1})
+    void shouldCreateActorWithoutPositiveId(Integer id) {
+        Actor actor = new Actor();
+        actor.setId(id);
+
+        assertSame(actor, sut.save(actor));
+
+        assertEquals(0, actor.getId());
+        verify(template).postForObject(anyString(), same(actor), eq(String.class));
+        verify(template, never()).put(anyString(), any());
+    }
+
+    @Test
+    void shouldUpdateActorWithPositiveId() {
+        Actor actor = new Actor();
+        actor.setId(1);
+
+        assertSame(actor, sut.save(actor));
+
+        assertEquals(1, actor.getId());
+        verify(template).put(anyString(), same(actor));
+        verify(template, never()).postForObject(anyString(), any(), eq(String.class));
     }
 
 }
