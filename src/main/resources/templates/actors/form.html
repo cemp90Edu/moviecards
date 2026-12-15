@@ -15,7 +15,7 @@
 <body>
 <div class="container mb-5">
     <h2
-            th:text="${title}"
+            th:text="${title != null ? title : (actor.id == null ? 'Nuevo Actor' : 'Editar Actor')}"
             class="title text-secondary border border-success border-top-0 border-left-0 border-right-0"
     ></h2>
     <div th:if="${message}" class="alert alert-success" role="alert">
@@ -60,6 +60,16 @@
                     name="birthDate"
                     placeholder="Escriba la fecha de nacimiento"
                     required="required"
+            />
+        </div>
+        <div class="mb-3">
+            <label for="deathDate" class="form-label">Fecha fallecimiento (opcional)</label>
+            <input
+                    type="date"
+                    class="form-control"
+                    th:field="*{deathDate}"
+                    id="deathDate"
+                    name="deathDate"
             />
         </div>
         <div class="mb-3">
