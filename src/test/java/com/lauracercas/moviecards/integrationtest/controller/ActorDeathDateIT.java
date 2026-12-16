@@ -47,6 +47,16 @@ class ActorDeathDateIT {
     }
 
     @Test
+    void shouldDisplayNewActorForm() throws Exception {
+        mvc.perform(get("/actors/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(content().string(containsString("id=\"deathDate\"")));
+
+        service.verify();
+    }
+
+    @Test
     void shouldCreateActorAndDisplayDeathDateInList() throws Exception {
         long deathDate = timestamp(2000, 2, 3);
         service.expect(requestTo(ACTORS_URL))

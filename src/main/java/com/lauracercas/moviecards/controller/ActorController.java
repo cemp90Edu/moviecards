@@ -36,7 +36,9 @@ public class ActorController {
 
     @InitBinder("actor")
     public void initActorBinder(WebDataBinder binder) {
-        binder.addValidators(new ActorDateValidator());
+        if (binder.getTarget() instanceof ActorForm) {
+            binder.addValidators(new ActorDateValidator());
+        }
     }
 
     @GetMapping("actors")
