@@ -16,6 +16,8 @@ import org.springframework.validation.BindingResult;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -168,6 +170,72 @@ class ActorControllerTest {
                 .andExpect(view().name("actors/form"))
                 .andExpect(model().attributeHasFieldErrors("actor", "birthDate"));
 
+        verifyNoInteractions(actorServiceMock);
+    }
+
+    @Test
+    void shouldSaveActorWithoutDeathDate() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        when(actorServiceMock.save(any(Actor.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mvc.perform(post("/saveActor").param("birthDate", "1980-01-02").param("deathDate", ""))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().hasNoErrors());
+
+        verify(actorServiceMock).save(argThat(actor -> actor.getDeathDate() == null));
+    }
+
+    @Test
+    void shouldUpdateActorWithDeathDate() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        when(actorServiceMock.save(any(Actor.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mvc.perform(post("/saveActor").param("id", "1")
+                        .param("birthDate", "1980-01-02").param("deathDate", "2000-02-03"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().hasNoErrors());
+
+        verify(actorServiceMock).save(argThat(actor -> actor.getId().equals(1)
+                && actor.getDeathDate() != null
+                && actor.getDeathDate().toInstant().atZone(ZoneId.systemDefault()).toLocalDate()
+                        .equals(LocalDate.of(2000, 2, 3))));
+    }
+
+    @Test
+    void shouldRejectDeathDateBeforeBirthWithoutSaving() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(post("/saveActor").param("birthDate", "1980-01-02").param("deathDate", "1979-01-01"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().attributeHasFieldErrors("actor", "deathDate"));
+
+        verifyNoInteractions(actorServiceMock);
+    }
+
+    @Test
+    void shouldRejectFutureDeathDateWithoutSaving() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(post("/saveActor").param("birthDate", "1980-01-02")
+                        .param("deathDate", LocalDate.now().plusDays(1).toString()))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().attributeHasFieldErrors("actor", "deathDate"));
+
+        verifyNoInteractions(actorServiceMock);
+    }
+
+    @Test
+    void shouldRejectInvalidDeathDateWithoutSaving() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(post("/saveActor").param("birthDate", "1980-01-02").param("deathDate", "not-a-date"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().attributeHasFieldErrors("actor", "deathDate"));
         verifyNoInteractions(actorServiceMock);
     }
 

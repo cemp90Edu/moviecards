@@ -12,6 +12,9 @@ public class ActorForm {
     @DateTimeFormat(pattern = "yyyy-MM-dd")
     private Date birthDate;
 
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    private Date deathDate;
+
     private String country;
 
     public Integer getId() {
@@ -38,6 +41,14 @@ public class ActorForm {
         this.birthDate = birthDate;
     }
 
+    public Date getDeathDate() {
+        return deathDate;
+    }
+
+    public void setDeathDate(Date deathDate) {
+        this.deathDate = deathDate;
+    }
+
     public String getCountry() {
         return country;
     }
@@ -51,6 +62,7 @@ public class ActorForm {
         actor.setId(id);
         actor.setName(name);
         actor.setBirthDate(birthDate);
+        actor.setDeathDate(deathDate);
         actor.setCountry(country);
         return actor;
     }
