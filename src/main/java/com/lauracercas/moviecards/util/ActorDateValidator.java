@@ -1,6 +1,6 @@
 package com.lauracercas.moviecards.util;
 
-import com.lauracercas.moviecards.model.Actor;
+import com.lauracercas.moviecards.controller.ActorForm;
 import org.springframework.validation.Errors;
 import org.springframework.validation.Validator;
 
@@ -12,12 +12,12 @@ public class ActorDateValidator implements Validator {
 
     @Override
     public boolean supports(Class<?> clazz) {
-        return Actor.class.isAssignableFrom(clazz);
+        return ActorForm.class.isAssignableFrom(clazz);
     }
 
     @Override
     public void validate(Object target, Errors errors) {
-        Actor actor = (Actor) target;
+        ActorForm actor = (ActorForm) target;
         if (actor.getDeathDate() == null) {
             return;
         }

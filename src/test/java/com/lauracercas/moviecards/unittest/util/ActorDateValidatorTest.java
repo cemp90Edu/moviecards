@@ -1,6 +1,6 @@
 package com.lauracercas.moviecards.unittest.util;
 
-import com.lauracercas.moviecards.model.Actor;
+import com.lauracercas.moviecards.controller.ActorForm;
 import com.lauracercas.moviecards.util.ActorDateValidator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -22,7 +22,7 @@ class ActorDateValidatorTest {
 
     @Test
     void shouldAcceptActorWithoutDeathDate() {
-        Actor actor = actorWithDates(LocalDate.now().minusYears(20), null);
+        ActorForm actor = actorWithDates(LocalDate.now().minusYears(20), null);
 
         assertFalse(validate(actor).hasErrors());
     }
@@ -30,7 +30,7 @@ class ActorDateValidatorTest {
     @ParameterizedTest
     @MethodSource("validDeathDates")
     void shouldAcceptDeathDateBetweenBirthAndToday(LocalDate deathDate) {
-        Actor actor = actorWithDates(LocalDate.now().minusYears(20), deathDate);
+        ActorForm actor = actorWithDates(LocalDate.now().minusYears(20), deathDate);
 
         assertFalse(validate(actor).hasErrors());
     }
@@ -41,7 +41,7 @@ class ActorDateValidatorTest {
 
     @Test
     void shouldAcceptDeathDateWhenBirthDateIsUnknown() {
-        Actor actor = actorWithDates(null, LocalDate.now());
+        ActorForm actor = actorWithDates(null, LocalDate.now());
 
         assertFalse(validate(actor).hasErrors());
     }
@@ -63,14 +63,14 @@ class ActorDateValidatorTest {
         assertEquals("deathDate.future", errors.getFieldError("deathDate").getCode());
     }
 
-    private Errors validate(Actor actor) {
+    private Errors validate(ActorForm actor) {
         Errors errors = new BeanPropertyBindingResult(actor, "actor");
         validator.validate(actor, errors);
         return errors;
     }
 
-    private Actor actorWithDates(LocalDate birthDate, LocalDate deathDate) {
-        Actor actor = new Actor();
+    private ActorForm actorWithDates(LocalDate birthDate, LocalDate deathDate) {
+        ActorForm actor = new ActorForm();
         actor.setBirthDate(toDate(birthDate));
         actor.setDeathDate(toDate(deathDate));
         return actor;
