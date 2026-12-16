@@ -1,6 +1,7 @@
 package com.lauracercas.moviecards.unittest.controller;
 
 import com.lauracercas.moviecards.controller.ActorController;
+import com.lauracercas.moviecards.controller.ActorForm;
 import com.lauracercas.moviecards.model.Actor;
 import com.lauracercas.moviecards.model.Movie;
 import com.lauracercas.moviecards.service.actor.ActorService;
@@ -9,15 +10,25 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
+import org.mockito.ArgumentCaptor;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 import static org.mockito.MockitoAnnotations.openMocks;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 /**
  * Autor: Laura Cercas Ramos
@@ -76,7 +87,7 @@ class ActorControllerTest {
 
         when(actorServiceMock.save(any(Actor.class))).thenReturn(actor);
 
-        String viewName = controller.saveActor(actor, result, model);
+        String viewName = controller.saveActor(new ActorForm(), result, model);
 
         assertEquals("actors/form", viewName);
 
@@ -94,7 +105,9 @@ class ActorControllerTest {
 
         when(actorServiceMock.save(any(Actor.class))).thenReturn(actor);
 
-        String viewName = controller.saveActor(actor, result, model);
+        ActorForm form = new ActorForm();
+        form.setId(1);
+        String viewName = controller.saveActor(form, result, model);
 
         assertEquals("actors/form", viewName);
 
@@ -105,15 +118,57 @@ class ActorControllerTest {
 
     @Test
     public void shouldTrySaveActorWithErrors() {
-        Actor actor = new Actor();
         BindingResult result = mock(BindingResult.class);
         when(result.hasErrors()).thenReturn(true);
 
-        String viewName = controller.saveActor(actor, result, model);
+        String viewName = controller.saveActor(new ActorForm(), result, model);
 
         assertEquals("actors/form", viewName);
 
         verifyNoInteractions(model);
+    }
+
+    @Test
+    void shouldBindOnlyActorFormFields() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+        when(actorServiceMock.save(any(Actor.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        mvc.perform(post("/saveActor")
+                        .param("id", "3")
+                        .param("name", "Actor")
+                        .param("birthDate", "1980-04-15")
+                        .param("country", "España")
+                        .param("movies[0].id", "42"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().attributeHasNoErrors("actor"))
+                .andExpect(result -> {
+                    var renderedModel = Objects.requireNonNull(result.getModelAndView()).getModel();
+                    BindingResult binding = (BindingResult) Objects.requireNonNull(
+                            renderedModel.get(BindingResult.MODEL_KEY_PREFIX + "actor"));
+                    assertSame(renderedModel.get("actor"), binding.getTarget());
+                });
+
+        ArgumentCaptor<Actor> actor = ArgumentCaptor.forClass(Actor.class);
+        verify(actorServiceMock).save(actor.capture());
+        assertEquals(3, actor.getValue().getId());
+        assertEquals("Actor", actor.getValue().getName());
+        assertEquals("España", actor.getValue().getCountry());
+        assertEquals(java.time.LocalDate.of(1980, 4, 15),
+                actor.getValue().getBirthDate().toInstant().atZone(java.time.ZoneId.systemDefault()).toLocalDate());
+        assertNull(actor.getValue().getMovies());
+    }
+
+    @Test
+    void shouldRejectInvalidBirthDate() throws Exception {
+        MockMvc mvc = MockMvcBuilders.standaloneSetup(controller).build();
+
+        mvc.perform(post("/saveActor").param("birthDate", "invalid"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("actors/form"))
+                .andExpect(model().attributeHasFieldErrors("actor", "birthDate"));
+
+        verifyNoInteractions(actorServiceMock);
     }
 
     @Test

@@ -6,6 +6,7 @@ import com.lauracercas.moviecards.service.actor.ActorService;
 import com.lauracercas.moviecards.util.Messages;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -43,10 +44,11 @@ public class ActorController {
     }
 
     @PostMapping("saveActor")
-    public String saveActor(@ModelAttribute Actor actor, BindingResult result, Model model) {
+    public String saveActor(@ModelAttribute("actor") ActorForm form, BindingResult result, Model model) {
         if (result.hasErrors()) {
             return "actors/form";
         }
+        Actor actor = form.toActor();
         Actor actorSaved = actorService.save(actor);
         if (actor.getId() != null) {
             model.addAttribute("message", Messages.UPDATED_ACTOR_SUCCESS);
@@ -55,6 +57,8 @@ public class ActorController {
         }
 
         model.addAttribute("actor", actorSaved);
+        model.addAttribute(BindingResult.MODEL_KEY_PREFIX + "actor",
+                new BeanPropertyBindingResult(actorSaved, "actor"));
         model.addAttribute("title", Messages.EDIT_ACTOR_TITLE);
         return "actors/form";
     }
